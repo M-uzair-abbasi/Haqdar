@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getImpact } from "@/lib/store";
 
+export const dynamic = "force-dynamic"; // reads the live in-memory store; never cache at build time
+
 const LIVE_FEED_ITEMS = [
   { name: "Fatima", city: "Karachi", amount: 3240, action: "recovered", timeAgo: "2 min" },
   { name: "Hassan", city: "Lahore", amount: 5820, action: "filed complaint", timeAgo: "5 min" },

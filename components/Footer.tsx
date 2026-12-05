@@ -28,9 +28,9 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <div className="font-semibold text-white">Built for</div>
-          <div className="mt-3">Micathon'26 · GIKI</div>
-          <div className="text-xs text-white/60">Microsoft Club, Ghulam Ishaq Khan Institute</div>
+          <div className="font-semibold text-white">Submitted to</div>
+          <div className="mt-3">Softcom '27 · Jugaad 2.0</div>
+          <div className="text-xs text-white/60">ACM GIKI · first built at Micathon'26</div>
         </div>
       </div>
       <div className="relative border-t border-white/10">

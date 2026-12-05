@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { listBillsByUser, listComplaintsByUser, getOvercharges, DEMO_USER_ID } from "@/lib/store";
 import { getTotalOvercharge } from "@/lib/detection";
 
+export const dynamic = "force-dynamic"; // reads the live in-memory store; never cache at build time
+
 export async function GET() {
   const bills = listBillsByUser(DEMO_USER_ID);
   const complaints = listComplaintsByUser(DEMO_USER_ID);

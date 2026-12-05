@@ -2,7 +2,7 @@
 
 > **حقدار** (Urdu: *rightful owner*). A web app that catches overcharges in Pakistani electricity and gas bills, then writes a ready-to-file NEPRA complaint — bilingual, in 30 seconds.
 
-Built for **Micathon'26** (Microsoft Club, GIKI).
+Submitted to **Softcom '27** (ACM GIKI), track **Jugaad 2.0**. First built at **Micathon'26** (Microsoft Club, GIKI); see *Hackathon history* below for what changed.
 
 ---
 
@@ -170,16 +170,37 @@ types/index.ts               — Bill, OverchargeResult, AuditNotice, Complaint,
 
 ## Demo script (for the judges)
 
-1. **Open `/` homepage.** Scroll through the 3D hero, stats, pricing.
-2. **Top nav → tier pill** reads `PRO`. Click → preview `FREE` paywall later.
-3. Back to `PRO`. Click **Check Bill** → pick **IESCO**.
-4. In the auto-fetch card, paste `03 14217 0793600 U` → click **Auto-fetch bill**. ~3 seconds. Form pre-fills.
-5. Click **Run Audit** → see violation cards with confidence badges.
+The demo uses manual entry with a sample bill that triggers four of the five rules.
+
+1. **Open `/`.** Scroll through the hero, the NEPRA numbers and the pricing.
+2. **Top nav → tier pill** reads `PRO`. (Step 10 switches it to `FREE` to show the paywall.)
+3. Click **Check Bill** → pick **LESCO**.
+4. Enter the sample bill:
+
+   | Field | Value |
+   |---|---|
+   | Reference / Account Number | `12345678901234` |
+   | Units Billed | `203` |
+   | Total Amount (PKR) | `9800` |
+   | Tariff Category | Lifeline (1-50 units) |
+   | Reading type | Last 3+ bills all estimated |
+   | Fuel Price Adjustment (PKR) | `350` |
+   | PUG Charge (PKR) | `0` |
+   | Reading Date | `2026-11-28` |
+   | Reading Date From (start of cycle) | `2026-10-20` |
+
+5. Click **Run Audit**. You get 4 violations totalling **Rs 9,902**, two with high confidence and two with medium:
+   - Extended Billing Cycle: 39 days instead of 30. High confidence.
+   - Fuel Price Adjustment on a lifeline consumer: Rs 350. High confidence.
+   - Suspicious Slab Threshold: 203 units, just above the 200 boundary. Medium confidence.
+   - Chained Estimated Readings. Medium confidence.
 6. Click **Generate Complaint Letter** → `/complaint/...`
-7. Enter your name + CNIC. See the bilingual preview update live. Click **Download PDF**.
-8. Click **Open NEPRA Web Portal**. The pre-flight checklist appears — tick both boxes → **Proceed**. NEPRA's portal opens in a new tab; complaint text is on the clipboard ready to paste.
-9. Back to `/dashboard` — bill, complaint, 15-day refund clock all showing.
-10. Switch tier to `FREE`. Go back to `/scan` → the auto-fetch card is replaced by the paywall.
+7. Enter a name and CNIC, and watch the bilingual preview update. Click **Download PDF**.
+8. Click **Open NEPRA Web Portal**. The pre-flight checklist appears: tick both boxes → **Proceed**. NEPRA's portal opens in a new tab with the complaint text on the clipboard, ready to paste. **Use Asaan Approach App** shows the mobile route instead.
+9. Go to `/dashboard`. It shows the bill, the complaint and the 15-day refund clock.
+10. Switch the tier to `FREE`, go back to `/scan` and pick **IESCO**. The paywall replaces the auto-fetch card.
+
+**About the IESCO auto-fetch.** It works only for reference numbers the IESCO portal currently serves, and only from a Pakistani network. From Vercel's Mumbai region the IESCO server times out (checked 2026-12-05). The reference used in earlier demos, `03 14217 0793600 U`, is no longer found on the portal. To show auto-fetch, run the app locally on a Pakistani connection with a current IESCO reference number.
 
 ---
 
@@ -190,8 +211,21 @@ types/index.ts               — Bill, OverchargeResult, AuditNotice, Complaint,
 
 ---
 
+## Why it's Jugaad
+
+Pakistan's billing system has no API, NEPRA's portal has CAPTCHA and OTP, and most consumers can't read a tariff schedule. Haqdar works around all three with what already exists:
+
+- **No API? Read the public bill page.** The IESCO auto-fetch scrapes the same page consumers open in a browser.
+- **Can't auto-file? Do everything except the CAPTCHA.** The complaint text goes to the clipboard and the official portal or the Asaan Approach app opens, so filing takes one paste.
+- **No expensive AI.** Five deterministic rules taken from NEPRA's own inquiry findings. They cost nothing to run and every finding cites the SRO it relies on.
+
+## Hackathon history
+
+- **Micathon'26** (Microsoft Club, GIKI, April 2026, theme *"Money Moves"*): the original build, with the five rules, the complaint PDF and the IESCO auto-fetch.
+- **Softcom '27** (ACM GIKI, Jugaad 2.0 track): submitted with the changes listed in the git history after 2026-12-05.
+
 ## Credits
 
-Built for **Micathon'26** at **Ghulam Ishaq Khan Institute (GIKI)**, theme *"Money Moves"*.
+First built at **Micathon'26**, **Ghulam Ishaq Khan Institute (GIKI)**.
 
 Every detection rule maps to a specific NEPRA SRO. Every number on the landing page comes from NEPRA's public FY24 State of Industry Report. **We don't guess. We don't use AI. We cite law.**
