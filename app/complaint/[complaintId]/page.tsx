@@ -10,6 +10,7 @@ import { fmtPKR } from "@/lib/utils";
 import { Copy, ExternalLink, FileDown, CheckCircle2, Clock, ShieldCheck, Globe, Smartphone } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Complaint, OverchargeResult, Bill } from "@/types";
+import { loadComplaint, saveComplaint } from "@/lib/clientState";
 
 const NEPRA_WEB_PORTAL = "https://nepra.org.pk/CAD-Database/CMS-CAD/cregister.php";
 
@@ -36,22 +37,28 @@ export default function ComplaintPage() {
   const [pendingChannel, setPendingChannel] = useState<FilingChannel | null>(null);
 
   useEffect(() => {
-    fetch(`/api/complaint/get?id=${params.complaintId}`).then((r) => r.json()).then((d) => {
-      setComplaint(d.complaint);
-      setOvercharges(d.overcharges ?? []);
-      setBill(d.bill);
-      setForm((f) => ({
-        ...f,
-        name: d.complaint?.consumer_name ?? "",
-        cnic: d.complaint?.cnic ?? "",
-        mobile: d.complaint?.mobile ?? "",
-        email: d.complaint?.email ?? "",
-        address: d.complaint?.address ?? "",
-        language: d.complaint?.language ?? "both",
-      }));
-      setFiled(d.complaint?.status === "filed");
-      setFiledAt(d.complaint?.filed_at ?? null);
-    });
+    fetch(`/api/complaint/get?id=${params.complaintId}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((res: any) => {
+        // On Vercel this route may not share memory with the one that created the complaint.
+        const d: any = res?.complaint ? res : loadComplaint(params.complaintId);
+        if (!d) return;
+        setComplaint(d.complaint);
+        setOvercharges(d.overcharges ?? []);
+        setBill(d.bill);
+        setForm((f) => ({
+          ...f,
+          name: d.complaint?.consumer_name ?? "",
+          cnic: d.complaint?.cnic ?? "",
+          mobile: d.complaint?.mobile ?? "",
+          email: d.complaint?.email ?? "",
+          address: d.complaint?.address ?? "",
+          language: d.complaint?.language ?? "both",
+        }));
+        setFiled(d.complaint?.status === "filed");
+        setFiledAt(d.complaint?.filed_at ?? null);
+      });
   }, [params.complaintId]);
 
   async function finalize() {
@@ -67,10 +74,13 @@ export default function ComplaintPage() {
         email: form.email,
         address: form.address,
         language: form.language,
+        bill,
+        overcharges,
       }),
     });
     if (!res.ok) return;
-    const { complaintId } = await res.json();
+    const { complaintId, complaint: fresh } = await res.json();
+    saveComplaint({ complaint: fresh, overcharges, bill });
     router.replace(`/complaint/${complaintId}`);
   }
 
@@ -97,17 +107,45 @@ export default function ComplaintPage() {
       await fetch("/api/complaint/file", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ complaintId: complaint.id }),
+        body: JSON.stringify({ complaintId: complaint.id, complaint }),
       });
     } catch {}
+    const filedAtIso = new Date().toISOString();
+    if (bill) saveComplaint({ complaint: { ...complaint, status: "filed", filed_at: filedAtIso }, overcharges, bill });
     setFiled(true);
     setFiledChannel(channel);
-    setFiledAt(new Date().toISOString());
+    setFiledAt(filedAtIso);
 
     if (channel === "web") {
       window.open(NEPRA_WEB_PORTAL, "_blank", "noopener,noreferrer");
     }
     // For "app", the AsaanAppCard appears inline with install + usage instructions.
+  }
+
+  async function downloadPdf() {
+    if (!complaint) return;
+    // Open the tab inside the click so popup blockers allow it, then show the PDF once it's ready.
+    // POST sends the complaint itself, which works on Vercel where routes don't share memory.
+    const tab = window.open("", "_blank");
+    try {
+      const res = await fetch("/api/complaint/pdf", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ complaint, overcharges }),
+      });
+      if (!res.ok) throw new Error("pdf failed");
+      const url = URL.createObjectURL(await res.blob());
+      if (tab) {
+        tab.location.href = url;
+      } else {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `haqdar-complaint-${complaint.id}.pdf`;
+        a.click();
+      }
+    } catch {
+      if (tab) tab.location.href = `/api/complaint/pdf?id=${complaint.id}`;
+    }
   }
 
   if (!complaint || !bill) {
@@ -190,14 +228,13 @@ export default function ComplaintPage() {
             >
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-primary text-lg">Live preview</h2>
-                <a
-                  href={`/api/complaint/pdf?id=${complaint.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={downloadPdf}
                   className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
                 >
                   <FileDown size={16} /> Download PDF
-                </a>
+                </button>
               </div>
               <AnimatePresence mode="wait">
                 <motion.div

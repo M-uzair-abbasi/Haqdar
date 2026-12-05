@@ -68,7 +68,7 @@ Pakistan's billing system has no API, NEPRA's portal has CAPTCHA and OTP, and mo
 - **Softcom '27** (ACM GIKI, Jugaad 2.0): changes made for this submission:
   - The footer and README now present it as a Softcom '27 Jugaad 2.0 submission and say where it started.
   - **Fix:** Next.js had pre-rendered `/api/dashboard`, `/api/user` and `/api/impact` at build time, so the dashboard and the tier toggle showed stale data in production. They are now always computed live (`force-dynamic`).
-  - **Fix (in progress):** on Vercel, each API route runs as a separate function and they don't share memory. An audit saved by `/api/audit` couldn't be read by the results page, which showed "not found". Locally, where one process serves everything, the flow works.
+  - **Fix:** on Vercel, each API route runs as a separate function and they don't share memory, so the results page showed "not found" after an audit. Now the browser keeps a copy of its own audit and complaint (sessionStorage) and sends it back when a route needs it. The server recomputes the findings itself instead of trusting the copy, and never stores a complaint sent by the browser.
   - The demo script now uses manual entry, because the old IESCO demo reference is no longer served.
 
 ## 8. Limitations
@@ -79,7 +79,7 @@ Pakistan's billing system has no API, NEPRA's portal has CAPTCHA and OTP, and mo
 - **IESCO auto-fetch:**
   - IESCO is the only DISCO it supports, and it depends on IESCO's portal staying the same.
   - It only works from Pakistani networks; from Vercel's Mumbai region it times out.
-- **Storage:** the in-memory store is fine for a demo, not for real use, and causes the Vercel issue above until the fix lands.
+- **Storage:** the in-memory store is fine for a demo, not for real use; a database (the shapes mirror Supabase) is the next step.
 - **Estimated findings:** rules 2 and 4 suggest an overcharge rather than prove one, which is why they are marked medium confidence.
 - **Tariffs:** the slabs are FY2024-25 and need updating when tariffs change.
 - **15-day clock:** it counts calendar days, while NEPRA's rule is 15 working days.

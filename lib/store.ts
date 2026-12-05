@@ -202,3 +202,16 @@ export function getBillCache(refHash: string): FetchedBillCache | null {
 export function setBillCache(refHash: string, entry: FetchedBillCache): void {
   db().billCache.set(refHash, entry);
 }
+
+// On Vercel each API route is its own serverless function, so a bill or complaint created by another
+// route can be missing from this instance's memory. Routes that receive the browser's copy put it back
+// here (lib/clientState.ts). Existing records are never overwritten.
+export function hydrateAudit(bill: Bill, overcharges: OverchargeResult[] = [], notices: AuditNotice[] = []): Bill {
+  const store = db();
+  const existing = store.bills.get(bill.id);
+  if (existing) return existing;
+  store.bills.set(bill.id, bill);
+  store.overcharges.set(bill.id, overcharges);
+  store.notices.set(bill.id, notices);
+  return bill;
+}

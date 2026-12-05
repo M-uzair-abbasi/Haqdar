@@ -3,6 +3,7 @@ import { renderToStream } from "@react-pdf/renderer";
 import React from "react";
 import { ComplaintPDF } from "@/components/ComplaintPDF";
 import { getComplaint, getOvercharges } from "@/lib/store";
+import type { Complaint, OverchargeResult } from "@/types";
 
 export const runtime = "nodejs";
 
@@ -13,8 +14,22 @@ export async function GET(req: NextRequest) {
 
   const complaint = getComplaint(id);
   if (!complaint) return NextResponse.json({ error: "not found" }, { status: 404 });
-  const overcharges = getOvercharges(complaint.bill_id);
+  return renderPdf(complaint, getOvercharges(complaint.bill_id));
+}
 
+// On Vercel this function may not have the complaint in memory, so the complaint page POSTs its copy.
+export async function POST(req: NextRequest) {
+  const body = await req.json().catch(() => null);
+  const complaint = body?.complaint as Complaint | undefined;
+  if (!complaint?.id || typeof complaint.complaint_text_english !== "string") {
+    return NextResponse.json({ error: "complaint required" }, { status: 400 });
+  }
+  const overcharges = Array.isArray(body.overcharges) ? (body.overcharges as OverchargeResult[]) : getOvercharges(complaint.bill_id);
+  return renderPdf(complaint, overcharges);
+}
+
+async function renderPdf(complaint: Complaint, overcharges: OverchargeResult[]) {
+  const id = complaint.id;
   const today = new Date().toISOString().slice(0, 10);
   const element = React.createElement(ComplaintPDF, {
     consumerName: complaint.consumer_name ?? "Consumer",

@@ -9,6 +9,7 @@ import Orb from "@/components/motion/Orb";
 import { CheckCircle2, AlertTriangle, Scale, Clock, FileText, ArrowRight, Info, ShieldCheck, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Bill, OverchargeResult, AuditNotice, Confidence } from "@/types";
+import { loadAudit, saveComplaint } from "@/lib/clientState";
 
 type ApiPayload = {
   bill: Bill;
@@ -29,7 +30,12 @@ export default function ResultsPage() {
     fetch(`/api/bill/${params.billId}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(r)))
       .then(setData)
-      .catch(() => setErr("Could not load this audit."));
+      .catch(() => {
+        // On Vercel this route doesn't share memory with /api/audit: use the browser's copy.
+        const saved = loadAudit(params.billId);
+        if (saved) setData(saved);
+        else setErr("Could not load this audit.");
+      });
   }, [params.billId]);
 
   if (err) {
@@ -58,11 +64,12 @@ export default function ResultsPage() {
     const res = await fetch("/api/complaint/generate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ billId: bill.id }),
+      body: JSON.stringify({ billId: bill.id, bill, overcharges, notices }),
     });
     setBusy(false);
     if (!res.ok) return;
-    const { complaintId } = await res.json();
+    const { complaintId, complaint } = await res.json();
+    saveComplaint({ complaint, overcharges, bill });
     router.push(`/complaint/${complaintId}`);
   }
 

@@ -13,6 +13,7 @@ import { Loader2, ChevronRight, ArrowLeft, Zap, Flame, CheckCircle2 } from "luci
 import { motion, AnimatePresence } from "framer-motion";
 import type { ScrapedBill } from "@/lib/scrapers";
 import type { UserRecord, HistoricalBillEntry } from "@/types";
+import { saveAudit } from "@/lib/clientState";
 
 function parseIescoDate(s?: string): string {
   if (!s) return "";
@@ -167,6 +168,7 @@ export default function ScanPage() {
       });
       if (!res.ok) throw new Error("Audit failed");
       const data = await res.json();
+      saveAudit(data); // the results page needs it on Vercel, where API routes don't share memory
       await new Promise((r) => setTimeout(r, 1400));
       router.push(`/results/${data.billId}`);
     } catch (e: any) {
