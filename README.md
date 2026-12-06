@@ -1,4 +1,4 @@
-# Haqdar — Pakistan's Refund Button
+# Bill_parhao — Pakistan's Refund Button
 
 > **حقدار** (Urdu: *rightful owner*). A web app that catches overcharges in Pakistani electricity and gas bills, then writes a ready-to-file NEPRA complaint — bilingual, in 30 seconds.
 
