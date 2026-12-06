@@ -219,13 +219,8 @@ Pakistan's billing system has no API, NEPRA's portal has CAPTCHA and OTP, and mo
 - **Can't auto-file? Do everything except the CAPTCHA.** The complaint text goes to the clipboard and the official portal or the Asaan Approach app opens, so filing takes one paste.
 - **No expensive AI.** Five deterministic rules taken from NEPRA's own inquiry findings. They cost nothing to run and every finding cites the SRO it relies on.
 
-## Hackathon history
-
-- **Micathon'26** (Microsoft Club, GIKI, April 2026, theme *"Money Moves"*): the original build, with the five rules, the complaint PDF and the IESCO auto-fetch.
 - **Softcom '27** (ACM GIKI, Jugaad 2.0 track): submitted with the changes listed in the git history after 2026-12-05.
 
 ## Credits
-
-First built at **Micathon'26**, **Ghulam Ishaq Khan Institute (GIKI)**.
 
 Every detection rule maps to a specific NEPRA SRO. Every number on the landing page comes from NEPRA's public FY24 State of Industry Report. **We don't guess. We don't use AI. We cite law.**
