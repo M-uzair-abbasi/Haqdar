@@ -10,7 +10,7 @@ Submitted to **Softcom '27** (ACM GIKI), track **Jugaad 2.0**. First built at **
 
 **Rs 3.572 billion** was overcharged to **3,080,186** consumers in six months in FY24 — using patterns NEPRA's own inquiry documented. Most consumers don't know they were overcharged, and even fewer know how to file.
 
-## What Haqdar does
+## What Bill_parhao does
 
 1. You type 6 fields from your bill (or for IESCO, we auto-fetch them).
 2. We run **5 deterministic rules** based on NEPRA's 2024 findings.
